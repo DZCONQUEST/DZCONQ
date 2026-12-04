@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="fr">
 
@@ -237,6 +236,7 @@
             <!-- JOUEUR -->
 
             <label for="player-name">
+
                 Nom du joueur
 
                 <input
@@ -252,6 +252,7 @@
             <!-- CIVILISATION -->
 
             <label for="civ-name">
+
                 Nom de la civilisation
 
                 <input
@@ -267,6 +268,7 @@
             <!-- ADVERSAIRES -->
 
             <label for="ai-count">
+
                 Adversaires
 
                 <select id="ai-count">
@@ -329,28 +331,54 @@
 
     <!-- =====================================================
          MOTEUR DZ CONQUEST
-         ORDRE DE CHARGEMENT IMPORTANT
     ====================================================== -->
+
+    <!-- MOTEUR PYTHON -->
 
     <script
         defer
         src="./Engine/dz_python_bridge.js"
     ></script>
 
+
+    <!-- MONDE 3D -->
+
     <script
         defer
         src="./Engine/dz_world.js"
     ></script>
+
+
+    <!-- CONTRÔLES -->
 
     <script
         defer
         src="./Engine/dz_controls.js"
     ></script>
 
+
+    <!-- INTERFACE -->
+
     <script
         defer
         src="./Engine/dz_hud.js"
     ></script>
+
+
+    <!-- =====================================================
+         PERSONNAGE UNIVERSEL KHADAM
+         GLB / GLTF / SKELETON / ANIMATIONS
+    ====================================================== -->
+
+    <script
+        type="module"
+        src="./Engine/dz_worker_model.js"
+    ></script>
+
+
+    <!-- =====================================================
+         MOTEUR PRINCIPAL
+    ====================================================== -->
 
     <script
         defer
@@ -361,4 +389,3 @@
 </body>
 
 </html>
-```
