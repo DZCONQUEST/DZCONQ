@@ -1,1 +1,0 @@
-Placer ici le fichier khadam.glb (personnage worker riggé). Chemin attendu : assets/Characters/worker/khadam.glb
