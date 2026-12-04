@@ -56,7 +56,6 @@
 
     <div id="scene-container"></div>
 
-
     <!-- =====================================================
          BARRE SUPÉRIEURE
     ====================================================== -->
@@ -73,7 +72,6 @@
             </div>
 
         </div>
-
 
         <!-- RESSOURCES -->
 
@@ -105,7 +103,6 @@
 
         </div>
 
-
         <!-- COMMANDES -->
 
         <div class="right">
@@ -129,7 +126,6 @@
         </div>
 
     </header>
-
 
     <!-- =====================================================
          PANNEAU GAUCHE
@@ -174,7 +170,6 @@
 
     </aside>
 
-
     <!-- =====================================================
          PANNEAU DROIT
     ====================================================== -->
@@ -195,7 +190,6 @@
 
     </aside>
 
-
     <!-- =====================================================
          AIDE
     ====================================================== -->
@@ -207,7 +201,6 @@
         · Clic droit : déplacer la caméra
 
     </div>
-
 
     <!-- =====================================================
          ÉCRAN DE DÉMARRAGE
@@ -232,7 +225,6 @@
                 et affrontez des adversaires autonomes.
             </p>
 
-
             <!-- JOUEUR -->
 
             <label for="player-name">
@@ -248,7 +240,6 @@
 
             </label>
 
-
             <!-- CIVILISATION -->
 
             <label for="civ-name">
@@ -263,7 +254,6 @@
                 >
 
             </label>
-
 
             <!-- ADVERSAIRES -->
 
@@ -289,7 +279,6 @@
 
             </label>
 
-
             <!-- DÉMARRAGE -->
 
             <button
@@ -300,7 +289,6 @@
                 Initialiser le monde
             </button>
 
-
             <!-- STATUT -->
 
             <small id="loading-status">
@@ -310,7 +298,6 @@
         </section>
 
     </div>
-
 
     <!-- =====================================================
          DONNÉES DU JEU
@@ -328,63 +315,35 @@
 
     <script src="./data/settings.js"></script>
 
-
     <!-- =====================================================
          MOTEUR DZ CONQUEST
+         ORDRE DE CHARGEMENT IMPORTANT
     ====================================================== -->
-
-    <!-- MOTEUR PYTHON -->
 
     <script
         defer
         src="./Engine/dz_python_bridge.js"
     ></script>
 
-
-    <!-- MONDE 3D -->
-
     <script
         defer
         src="./Engine/dz_world.js"
     ></script>
-
-
-    <!-- CONTRÔLES -->
 
     <script
         defer
         src="./Engine/dz_controls.js"
     ></script>
 
-
-    <!-- INTERFACE -->
-
     <script
         defer
         src="./Engine/dz_hud.js"
     ></script>
 
-
-    <!-- =====================================================
-         PERSONNAGE UNIVERSEL KHADAM
-         GLB / GLTF / SKELETON / ANIMATIONS
-    ====================================================== -->
-
-    <script
-        type="module"
-        src="./Engine/dz_worker_model.js"
-    ></script>
-
-
-    <!-- =====================================================
-         MOTEUR PRINCIPAL
-    ====================================================== -->
-
     <script
         defer
         src="./Engine/dz_main.js"
     ></script>
-
 
 </body>
 
