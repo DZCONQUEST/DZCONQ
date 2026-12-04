@@ -454,20 +454,20 @@ DZ.startAt = function (x, z) {
         };
 
 
-        // Créer les deux personnages
+        // Créer les deux personnages avec le modèle universel KHADAM
 
         DZ.world.addUnit(
             "player",
             Number(x) - 5,
             Number(z),
-            "Homme"
+            "khadam"
         );
 
         DZ.world.addUnit(
             "player",
             Number(x) + 5,
             Number(z) + 4,
-            "Femme"
+            "khadam"
         );
 
 
