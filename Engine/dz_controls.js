@@ -1,5 +1,6 @@
 // ========================================================
-// DZ CONQUEST - CONTROLES DES PERSONNAGES
+// DZ CONQUEST V3.0
+// CONTROLES SOURIS ET SELECTION DU TERRAIN
 // ========================================================
 
 window.DZ = window.DZ || {};
@@ -18,9 +19,36 @@ DZ.controls = {
 
     threshold: 5,
 
+    initialized: false,
+
+    // ====================================================
+    // INITIALISATION
+    // ====================================================
+
     init() {
 
+        if (this.initialized) return;
+
+        if (
+            !DZ.world ||
+            !DZ.world.renderer ||
+            !DZ.world.renderer.domElement
+        ) {
+            console.error(
+                "DZ CONTROLS : moteur 3D non disponible."
+            );
+            return;
+        }
+
         const el = DZ.world.renderer.domElement;
+
+        // Évite les comportements tactiles du navigateur
+        el.style.touchAction = "none";
+        el.style.cursor = "crosshair";
+
+        // --------------------------------------------
+        // MENU CONTEXTUEL
+        // --------------------------------------------
 
         el.addEventListener("contextmenu", e => {
             e.preventDefault();
@@ -44,7 +72,14 @@ DZ.controls = {
             this.lastX = e.clientX;
             this.lastY = e.clientY;
 
-            el.setPointerCapture(e.pointerId);
+            try {
+                el.setPointerCapture(e.pointerId);
+            } catch (error) {
+                console.warn(
+                    "Capture du pointeur indisponible.",
+                    error
+                );
+            }
 
         });
 
@@ -69,9 +104,11 @@ DZ.controls = {
                 this.moved = true;
             }
 
-            // Clic droit : caméra uniquement
-
-            if (this.dragButton === 2 && this.moved) {
+            // Déplacement de la caméra avec le clic droit
+            if (
+                this.dragButton === 2 &&
+                this.moved
+            ) {
 
                 DZ.world.pan(dx, dy);
 
@@ -83,18 +120,23 @@ DZ.controls = {
         });
 
         // --------------------------------------------
-        // RELÂCHEMENT
+        // RELÂCHEMENT SOURIS
         // --------------------------------------------
 
         el.addEventListener("pointerup", e => {
 
             if (!this.dragging) return;
 
-            if (
-                this.dragButton === 0 &&
-                !this.moved
-            ) {
+            const isLeftClick =
+                this.dragButton === 0;
+
+            const isClick =
+                !this.moved;
+
+            if (isLeftClick && isClick) {
+
                 this.click(e);
+
             }
 
             this.dragging = false;
@@ -102,9 +144,26 @@ DZ.controls = {
 
         });
 
+        // --------------------------------------------
+        // ANNULATION DU POINTEUR
+        // --------------------------------------------
+
         el.addEventListener("pointercancel", () => {
 
             this.dragging = false;
+            this.moved = false;
+            this.dragButton = -1;
+
+        });
+
+        // --------------------------------------------
+        // SORTIE DU POINTEUR
+        // --------------------------------------------
+
+        el.addEventListener("lostpointercapture", () => {
+
+            this.dragging = false;
+            this.moved = false;
             this.dragButton = -1;
 
         });
@@ -121,6 +180,12 @@ DZ.controls = {
 
         }, { passive: false });
 
+        this.initialized = true;
+
+        console.log(
+            "DZ CONTROLS : contrôles souris opérationnels."
+        );
+
     },
 
     // ====================================================
@@ -129,48 +194,96 @@ DZ.controls = {
 
     click(e) {
 
-        const person = DZ.world.pickCharacter(e);
+        // Vérification de l'état du moteur
+        if (
+            !DZ.world ||
+            !DZ.world.pick
+        ) {
 
-        // --------------------------------------------
-        // 1. CHOISIR LE PERSONNAGE
-        // --------------------------------------------
-
-        if (person) {
-
-            DZ.world.selectUnit(person);
-
-            DZ.toast(
-                "Personnage sélectionné : " +
-                person.userData.label
+            console.error(
+                "DZ CONTROLS : fonction DZ.world.pick() introuvable."
             );
 
             return;
+
         }
 
         // --------------------------------------------
-        // 2. CHOISIR LE TERRAIN
+        // RÉCUPÉRATION DU POINT SUR LE TERRAIN
         // --------------------------------------------
 
-        const hit = DZ.world.pickGround(e);
+        const hit = DZ.world.pick(e);
 
-        if (!hit) return;
+        if (!hit) {
+
+            if (typeof DZ.toast === "function") {
+
+                DZ.toast(
+                    "Veuillez cliquer directement sur le terrain."
+                );
+
+            }
+
+            return;
+
+        }
 
         const x = hit.point.x;
         const z = hit.point.z;
 
         // --------------------------------------------
-        // 3. POSITION INITIALE
+        // SÉLECTION DE LA POSITION INITIALE
         // --------------------------------------------
 
-        if (!DZ.state.started) {
+        if (
+            DZ.state &&
+            !DZ.state.started &&
+            DZ.state.selectingStart
+        ) {
 
-            DZ.startAt(x, z);
+            console.log(
+                "Position initiale sélectionnée :",
+                { x, z }
+            );
+
+            if (typeof DZ.startAt === "function") {
+
+                DZ.startAt(x, z);
+
+            } else {
+
+                console.error(
+                    "DZ.startAt() est introuvable."
+                );
+
+            }
 
             return;
+
         }
 
         // --------------------------------------------
-        // 4. CONSTRUCTION
+        // AUTRE CLIC AVANT LE DÉMARRAGE
+        // --------------------------------------------
+
+        if (
+            DZ.state &&
+            !DZ.state.started
+        ) {
+
+            DZ.state.selectedPoint = { x, z };
+
+            console.log(
+                "Point sélectionné :",
+                { x, z }
+            );
+
+            return;
+
+        }
+
+        // --------------------------------------------
+        // MODE CONSTRUCTION
         // --------------------------------------------
 
         if (
@@ -178,39 +291,40 @@ DZ.controls = {
             DZ.world.pendingBuilding
         ) {
 
-            DZ.placeBuilding(x, z);
+            if (typeof DZ.placeBuilding === "function") {
+
+                DZ.placeBuilding(x, z);
+
+            }
 
             return;
+
         }
 
         // --------------------------------------------
-        // 5. DÉPLACER LE PERSONNAGE SÉLECTIONNÉ
+        // SÉLECTION SIMPLE DU TERRAIN
         // --------------------------------------------
 
-        if (DZ.world.selectedUnit) {
+        if (DZ.state) {
 
-            DZ.world.moveUnitTo(
-                DZ.world.selectedUnit,
-                x,
-                z
-            );
+            DZ.state.selectedPoint = { x, z };
 
-            DZ.toast(
-                "Déplacement ordonné."
-            );
-
-            return;
         }
 
-        // --------------------------------------------
-        // 6. SIMPLE SÉLECTION DU TERRAIN
-        // --------------------------------------------
+        const inspector =
+            document.getElementById("inspector");
 
-        DZ.state.selectedPoint = { x, z };
+        if (inspector) {
 
-        document.getElementById("inspector").textContent =
-            `Position : ${x.toFixed(1)}, ${z.toFixed(1)}`;
+            inspector.textContent =
+                `Position : ${x.toFixed(1)}, ${z.toFixed(1)}`;
+
+        }
 
     }
 
 };
+
+// ========================================================
+// FIN DZ CONTROLS
+// ========================================================
