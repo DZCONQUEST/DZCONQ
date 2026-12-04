@@ -414,7 +414,25 @@ DZ.bindUI = function () {
 
 DZ.startAt = function (x, z) {
 
-    if (!DZ.bridge.ready || DZ.state.started) {
+    // Vérifier que le jeu attend bien une position initiale
+
+    if (
+        !DZ.bridge.ready ||
+        DZ.state.started ||
+        !DZ.state.selectingStart
+    ) {
+        return;
+    }
+
+    // Vérifier les coordonnées reçues
+
+    x = Number(x);
+    z = Number(z);
+
+    if (!Number.isFinite(x) || !Number.isFinite(z)) {
+
+        DZ.toast("Coordonnées de départ invalides.");
+
         return;
     }
 
@@ -423,14 +441,14 @@ DZ.startAt = function (x, z) {
         const result = DZ.bridge.command(
             "found_city",
             {
-                x: Number(x),
-                z: Number(z),
+                x: x,
+                z: z,
                 name: "Capitale"
             }
         );
 
 
-        if (!result || !result.ok) {
+        if (!result || !result.ok || !result.city) {
 
             DZ.toast(
                 result?.message || "Impossible de fonder la capitale."
@@ -449,8 +467,8 @@ DZ.startAt = function (x, z) {
         DZ.state.playerCity = result.city.id;
 
         DZ.state.selectedPoint = {
-            x: Number(x),
-            z: Number(z)
+            x: x,
+            z: z
         };
 
 
@@ -458,15 +476,15 @@ DZ.startAt = function (x, z) {
 
         DZ.world.addUnit(
             "player",
-            Number(x) - 5,
-            Number(z),
+            x - 5,
+            z,
             "khadam"
         );
 
         DZ.world.addUnit(
             "player",
-            Number(x) + 5,
-            Number(z) + 4,
+            x + 5,
+            z + 4,
             "khadam"
         );
 
