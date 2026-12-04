@@ -525,22 +525,19 @@ DZ.world = {
 
 addUnit(owner, x, z, label, isAI = false) {
 
-    const id = "person_" + owner + "_" + label;
+  // Identifiant interne unique pour chaque personnage.
+// Le nom du modèle reste "khadam".
+const baseId = "person_" + owner + "_" + label;
 
-    // ----------------------------------------------------
-    // PERSONNAGE DÉJÀ EXISTANT
-    // ----------------------------------------------------
+let id = baseId;
+let index = 2;
 
-    if (this.objects.has(id)) {
-        const existing = this.objects.get(id);
-        existing.position.set(x, 0, z);
-        return existing;
-    }
-
-    const character = new THREE.Group();
-
-    const female = /femme|woman|female/i.test(label);
-    const builder = /homme|man|builder/i.test(label);
+// Éviter qu'un personnage remplace un autre
+// lorsqu'ils ont le même propriétaire et le même nom.
+while (this.objects.has(id)) {
+    id = baseId + "_" + index;
+    index++;
+}
 
     // ----------------------------------------------------
     // MATÉRIAUX
