@@ -1,5 +1,5 @@
-============================================================
-   DZ CONQUEST V3.1
+/* ============================================================
+DZ CONQUEST V3.1
    KHADAM - PERSONNAGE UNIVERSEL
    Chargement GLB, animations et déplacement progressif
    ============================================================ */
