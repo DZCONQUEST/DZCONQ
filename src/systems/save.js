@@ -1,0 +1,4 @@
+export const SaveSystem={
+ save(g){const data={version:5,stock:g.economy.stock,age:g.age,pop:g.population,cap:g.popCap,units:g.units.filter(u=>u.team===0).map(u=>({kind:u.kind,x:u.group.position.x,z:u.group.position.z,hp:u.hp})),buildings:g.buildings.filter(b=>b.team===0).map(b=>({kind:b.kind,x:b.group.position.x,z:b.group.position.z,hp:b.hp,done:b.done}))};localStorage.setItem("dzconquest_v5",JSON.stringify(data));g.notify("Partie sauvegardée dans ce navigateur.");},
+ load(g){const raw=localStorage.getItem("dzconquest_v5");if(!raw){g.notify("Aucune sauvegarde trouvée.");return}const d=JSON.parse(raw);if(d.version!==5){g.notify("Sauvegarde incompatible.");return}g.resetPlayerObjects();g.economy.stock=d.stock;g.age=d.age;g.population=d.pop;g.popCap=d.cap;for(const b of d.buildings)g.createBuilding(b.kind,b.x,b.z,true,b);for(const u of d.units)g.createUnit(u.kind,u.x,u.z,0,u.hp);g.refreshUI();g.notify("Sauvegarde chargée.");}
+};

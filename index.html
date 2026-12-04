@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DZ CONQUEST — V5.0</title><link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="game">
+ <header class="topbar"><div class="brand">DZ <b>CONQUEST</b><small>V5.0 · AGE OF EMPIRES INSPIRED</small></div>
+ <div class="resources" id="resources"></div><div class="top-actions"><span id="age">Âge sombre</span><button id="saveBtn">Sauvegarder</button><button id="loadBtn">Charger</button></div></header>
+ <main><canvas id="view"></canvas>
+  <aside class="left-panel"><h3>VILLAGE</h3><div id="population">Population : 2 / 15</div><div id="clock">00:00</div><hr><h3>ORDRES</h3>
+   <button data-command="move">Déplacer</button><button data-command="gather">Récolter</button><button data-command="build">Construire</button><button data-command="attack">Attaquer</button><button data-command="stop">Arrêter</button>
+   <hr><h3>CONSTRUIRE</h3><div id="buildings" class="catalog"></div><hr><h3>UNITÉS</h3><div id="training" class="catalog"></div>
+  </aside>
+  <aside class="right-panel"><h3>INSPECTION</h3><div id="selection">Sélectionnez une unité ou un bâtiment.</div><div id="notifications"></div></aside>
+  <div class="bottom-hint">Clic gauche : sélectionner · glisser : sélectionner plusieurs · clic droit : donner un ordre · molette : zoom · clic milieu : déplacer la caméra</div>
+  <div id="ageModal" class="modal hidden"><div><h2>Nouvel âge disponible</h2><p id="ageText"></p><button id="upgradeConfirm">Améliorer</button><button id="upgradeCancel">Plus tard</button></div></div>
+ </main>
+</div>
+<script type="module" src="src/main.js"></script>
+</body></html>
