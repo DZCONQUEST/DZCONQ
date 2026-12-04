@@ -1,7 +1,8 @@
-// ========================================================
-// DZ CONQUEST V3.0
-// CONTROLES SOURIS ET SELECTION DU TERRAIN
-// ========================================================
+============================================================
+   DZ CONQUEST V3.1
+   CONTROLES SOURIS
+   Sélection Khadam + déplacement
+   ============================================================ */
 
 window.DZ = window.DZ || {};
 
@@ -18,12 +19,11 @@ DZ.controls = {
     lastY: 0,
 
     threshold: 5,
-
     initialized: false,
 
-    // ====================================================
-    // INITIALISATION
-    // ====================================================
+    /* ========================================================
+       INITIALISATION
+       ======================================================== */
 
     init() {
 
@@ -34,29 +34,18 @@ DZ.controls = {
             !DZ.world.renderer ||
             !DZ.world.renderer.domElement
         ) {
-            console.error(
-                "DZ CONTROLS : moteur 3D non disponible."
-            );
+            console.error("Moteur 3D indisponible.");
             return;
         }
 
         const el = DZ.world.renderer.domElement;
 
-        // Évite les comportements tactiles du navigateur
         el.style.touchAction = "none";
         el.style.cursor = "crosshair";
-
-        // --------------------------------------------
-        // MENU CONTEXTUEL
-        // --------------------------------------------
 
         el.addEventListener("contextmenu", e => {
             e.preventDefault();
         });
-
-        // --------------------------------------------
-        // APPUI SOURIS
-        // --------------------------------------------
 
         el.addEventListener("pointerdown", e => {
 
@@ -75,17 +64,9 @@ DZ.controls = {
             try {
                 el.setPointerCapture(e.pointerId);
             } catch (error) {
-                console.warn(
-                    "Capture du pointeur indisponible.",
-                    error
-                );
+                console.warn("Capture pointeur indisponible.");
             }
-
         });
-
-        // --------------------------------------------
-        // DÉPLACEMENT SOURIS
-        // --------------------------------------------
 
         el.addEventListener("pointermove", e => {
 
@@ -104,227 +85,217 @@ DZ.controls = {
                 this.moved = true;
             }
 
-            // Déplacement de la caméra avec le clic droit
-            if (
-                this.dragButton === 2 &&
-                this.moved
-            ) {
-
+            // Clic droit maintenu : déplacer la caméra
+            if (this.dragButton === 2 && this.moved) {
                 DZ.world.pan(dx, dy);
-
             }
 
             this.lastX = e.clientX;
             this.lastY = e.clientY;
-
         });
-
-        // --------------------------------------------
-        // RELÂCHEMENT SOURIS
-        // --------------------------------------------
 
         el.addEventListener("pointerup", e => {
 
             if (!this.dragging) return;
 
-            const isLeftClick =
-                this.dragButton === 0;
+            const button = this.dragButton;
+            const wasClick = !this.moved;
 
-            const isClick =
-                !this.moved;
+            if (wasClick && button === 0) {
+                this.leftClick(e);
+            }
 
-            if (isLeftClick && isClick) {
-
-                this.click(e);
-
+            if (wasClick && button === 2) {
+                this.rightClick(e);
             }
 
             this.dragging = false;
             this.dragButton = -1;
-
         });
-
-        // --------------------------------------------
-        // ANNULATION DU POINTEUR
-        // --------------------------------------------
 
         el.addEventListener("pointercancel", () => {
-
             this.dragging = false;
             this.moved = false;
             this.dragButton = -1;
-
         });
-
-        // --------------------------------------------
-        // SORTIE DU POINTEUR
-        // --------------------------------------------
 
         el.addEventListener("lostpointercapture", () => {
-
             this.dragging = false;
             this.moved = false;
             this.dragButton = -1;
-
         });
 
-        // --------------------------------------------
-        // ZOOM
-        // --------------------------------------------
-
         el.addEventListener("wheel", e => {
-
             e.preventDefault();
-
             DZ.world.zoom(e.deltaY);
-
         }, { passive: false });
 
         this.initialized = true;
 
-        console.log(
-            "DZ CONTROLS : contrôles souris opérationnels."
-        );
-
+        console.log("Contrôles souris opérationnels.");
     },
 
-    // ====================================================
-    // CLIC GAUCHE
-    // ====================================================
+    /* ========================================================
+       TROUVER UN KHADAM SOUS LE CURSEUR
+       ======================================================== */
 
-    click(e) {
+    pickWorker(event) {
 
-        // Vérification de l'état du moteur
-        if (
-            !DZ.world ||
-            !DZ.world.pick
-        ) {
-
-            console.error(
-                "DZ CONTROLS : fonction DZ.world.pick() introuvable."
-            );
-
-            return;
-
+        if (!DZ.workerModel || !DZ.workerModel.ready) {
+            return null;
         }
 
-        // --------------------------------------------
-        // RÉCUPÉRATION DU POINT SUR LE TERRAIN
-        // --------------------------------------------
+        const renderer = DZ.world.renderer;
+        const camera = DZ.world.camera;
 
-        const hit = DZ.world.pick(e);
+        const rect = renderer.domElement.getBoundingClientRect();
 
-        if (!hit) {
+        const pointer = new THREE.Vector2(
+            ((event.clientX - rect.left) / rect.width) * 2 - 1,
+            -((event.clientY - rect.top) / rect.height) * 2 + 1
+        );
 
-            if (typeof DZ.toast === "function") {
+        const raycaster = new THREE.Raycaster();
 
-                DZ.toast(
-                    "Veuillez cliquer directement sur le terrain."
-                );
+        raycaster.setFromCamera(pointer, camera);
 
+        const groups = [];
+
+        DZ.workerModel.workers.forEach(worker => {
+            groups.push(worker.group);
+        });
+
+        if (!groups.length) return null;
+
+        const hits = raycaster.intersectObjects(groups, true);
+
+        if (!hits.length) return null;
+
+        let object = hits[0].object;
+
+        while (object) {
+
+            if (object.userData && object.userData.workerId) {
+                return object.userData.workerId;
             }
 
-            return;
-
+            object = object.parent;
         }
+
+        return null;
+    },
+
+    /* ========================================================
+       CLIC GAUCHE : SÉLECTION
+       ======================================================== */
+
+    leftClick(event) {
+
+        if (!DZ.world || !DZ.world.pick) return;
+
+        const hit = DZ.world.pick(event);
+
+        if (!hit) return;
 
         const x = hit.point.x;
         const z = hit.point.z;
 
-        // --------------------------------------------
-        // SÉLECTION DE LA POSITION INITIALE
-        // --------------------------------------------
-
+        // Choix du point de départ
         if (
             DZ.state &&
             !DZ.state.started &&
             DZ.state.selectingStart
         ) {
 
-            console.log(
-                "Position initiale sélectionnée :",
-                { x, z }
-            );
-
             if (typeof DZ.startAt === "function") {
-
                 DZ.startAt(x, z);
-
-            } else {
-
-                console.error(
-                    "DZ.startAt() est introuvable."
-                );
-
             }
 
             return;
-
         }
 
-        // --------------------------------------------
-        // AUTRE CLIC AVANT LE DÉMARRAGE
-        // --------------------------------------------
+        if (!DZ.state || !DZ.state.started) {
+            return;
+        }
 
-        if (
-            DZ.state &&
-            !DZ.state.started
-        ) {
+        // Chercher un personnage sous le curseur
+        const workerId = this.pickWorker(event);
 
-            DZ.state.selectedPoint = { x, z };
+        if (workerId) {
 
-            console.log(
-                "Point sélectionné :",
-                { x, z }
-            );
+            DZ.workerModel.select(workerId);
+
+            if (typeof DZ.toast === "function") {
+                DZ.toast("Khadam sélectionné. Clic droit pour le déplacer.");
+            }
 
             return;
-
         }
 
-        // --------------------------------------------
-        // MODE CONSTRUCTION
-        // --------------------------------------------
+        // Si aucun personnage n'est touché
+        DZ.workerModel.deselect();
 
+        // Mode construction
         if (
             DZ.world.mode === "build" &&
             DZ.world.pendingBuilding
         ) {
 
             if (typeof DZ.placeBuilding === "function") {
-
                 DZ.placeBuilding(x, z);
-
             }
 
             return;
-
         }
 
-        // --------------------------------------------
-        // SÉLECTION SIMPLE DU TERRAIN
-        // --------------------------------------------
+        DZ.state.selectedPoint = { x, z };
 
-        if (DZ.state) {
+        const inspector = document.getElementById("inspector");
+
+        if (inspector) {
+            inspector.textContent =
+                `Position : ${x.toFixed(1)}, ${z.toFixed(1)}`;
+        }
+    },
+
+    /* ========================================================
+       CLIC DROIT : ORDRE DE DÉPLACEMENT
+       ======================================================== */
+
+    rightClick(event) {
+
+        if (
+            !DZ.state ||
+            !DZ.state.started ||
+            !DZ.workerModel ||
+            !DZ.state.selectedWorkerId
+        ) {
+            return;
+        }
+
+        const hit = DZ.world.pick(event);
+
+        if (!hit) return;
+
+        const x = hit.point.x;
+        const z = hit.point.z;
+
+        const moved = DZ.workerModel.move(
+            DZ.state.selectedWorkerId,
+            x,
+            z
+        );
+
+        if (moved) {
 
             DZ.state.selectedPoint = { x, z };
 
+            console.log(
+                "Ordre de déplacement Khadam :",
+                { x, z }
+            );
         }
-
-        const inspector =
-            document.getElementById("inspector");
-
-        if (inspector) {
-
-            inspector.textContent =
-                `Position : ${x.toFixed(1)}, ${z.toFixed(1)}`;
-
-        }
-
     }
-
 };
 
-// ========================================================
-// FIN DZ CONTROLS
-// ========================================================
+console.log("DZ CONTROLS V3.1 chargé.");
